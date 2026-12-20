@@ -1,14 +1,16 @@
 // Opt-in Docker acceptance test. Creates and removes only its unique scratch project/volume.
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { moveToTrash } from '../public/trash.js';
 import { changeCategory } from '../public/categories.js';
 import { seedState } from '../public/lib.js';
 import { recordDiff, emptyLibrary } from '../public/sync-core.js';
+const { version: appVersion } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const project = `book-smoke-${randomUUID().slice(0,8)}`, port = process.env.SMOKE_PORT ?? '4197';
-const targetImage=process.env.KHANWAI_IMAGE ?? 'khanwai:0.10.0';
+const targetImage = process.env.KHANWAI_IMAGE ?? `khanwai:${appVersion}`;
 const environment = { ...process.env, KHANWAI_IMAGE:process.env.MIGRATE_FROM_IMAGE ?? targetImage, PORT:port, DATA_DIR:'/data', BIND_ADDRESS:'127.0.0.1' };
 const compose = (...args) => execFileSync('docker',['compose','-p',project,...args],{env:environment,stdio:['ignore','pipe','pipe']}).toString();
 let cookie = '';

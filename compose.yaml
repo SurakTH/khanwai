@@ -1,6 +1,6 @@
 services:
   app:
-    image: ${KHANWAI_IMAGE:-khanwai:0.11.0}
+    image: ${KHANWAI_IMAGE:-ghcr.io/surakth/khanwai:latest}
     environment:
       DATA_DIR: "${DATA_DIR:-/data}"
       APP_ORIGIN: "${APP_ORIGIN:-}"
