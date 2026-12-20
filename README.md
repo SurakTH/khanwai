@@ -71,6 +71,35 @@ docker compose up -d --wait
 หากต้องการตรึงรุ่นหรือย้อนกลับ ให้เปิดบรรทัด `KHANWAI_IMAGE=ghcr.io/surakth/khanwai:0.11.0` ใน `.env`
 
 <details>
+<summary>ดูหรือคัดลอกไฟล์ compose.yaml (สำหรับ Portainer / Dockge)</summary>
+
+```yaml
+services:
+  app:
+    image: ${KHANWAI_IMAGE:-ghcr.io/surakth/khanwai:latest}
+    environment:
+      DATA_DIR: "${DATA_DIR:-/data}"
+      APP_ORIGIN: "${APP_ORIGIN:-}"
+      GOOGLE_BOOKS_API_KEY: "${GOOGLE_BOOKS_API_KEY:-}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      ALLOW_REGISTRATION: "${ALLOW_REGISTRATION:-true}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-4173}:4173"
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - book-data:/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  book-data:
+```
+
+</details>
+
+<details>
 <summary>แบบ Clone มาปรับแต่งและ build เองจากซอร์ส</summary>
 
 ```sh

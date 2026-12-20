@@ -53,6 +53,11 @@ check(`README.md mentions รุ่น **${version}**`, readme.includes(`รุ�
 check('README.md mentions ghcr.io/surakth/khanwai:latest', readme.includes('ghcr.io/surakth/khanwai:latest'));
 check('README.md references LICENSE', readme.includes('LICENSE'));
 check('README.md references docs/development/workflow.md', readme.includes('docs/development/workflow.md'));
+const readmeYamlBlocks = [...readme.matchAll(/```yaml\r?\n([\s\S]*?)```/g)].map((m) => m[1].trim());
+check(
+  'README.md compose.yaml snippet matches compose.yaml',
+  readmeYamlBlocks.includes(compose.trim()),
+);
 
 const deployment = readText('docs/deployment.md');
 check(`docs/deployment.md mentions ghcr.io/surakth/khanwai:${version}`, deployment.includes(`ghcr.io/surakth/khanwai:${version}`));
