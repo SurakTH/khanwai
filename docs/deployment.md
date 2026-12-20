@@ -2,13 +2,28 @@
 
 ## เริ่มใช้
 
+### แบบสำเร็จรูปจาก GHCR (แนะนำ — ไม่ต้อง clone)
+
+ค่าเริ่มต้นใน [compose.yaml](../compose.yaml) ใช้ `ghcr.io/surakth/khanwai:latest` ซึ่ง GitHub Actions build แบบ multi-arch รองรับทั้ง `linux/amd64` และ `linux/arm64`
+
 ```sh
-test -e .env || cp .env.example .env
-docker build -t khanwai:0.11.0 .
+curl -fsSLO https://raw.githubusercontent.com/SurakTH/khanwai/main/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/SurakTH/khanwai/main/.env.example -o .env
 docker compose up -d --wait
 ```
 
-ไฟล์ `.env.example` มีค่าเริ่มต้นและคำอธิบายครบตาม Compose ให้แก้ `.env` ตามเครื่องที่ติดตั้ง คำสั่งคัดลอกจะไม่เขียนทับ `.env` เดิม ถ้าต้องการเข้าผ่าน IP จากเครื่องอื่น ตั้ง `BIND_ADDRESS=0.0.0.0` ก่อนเริ่ม สำหรับ HTTP ผ่าน IP เว้น `APP_ORIGIN` ว่างได้; เมื่อใช้โดเมน HTTPS ให้ตั้ง URL จริงตามตัวอย่างในไฟล์
+ไฟล์ `.env.example` มีค่าเริ่มต้นและคำอธิบายครบตาม Compose ให้แก้ `.env` ตามเครื่องที่ติดตั้ง ถ้าต้องการเข้าผ่าน IP จากเครื่องอื่น ตั้ง `BIND_ADDRESS=0.0.0.0` ก่อนเริ่ม สำหรับ HTTP ผ่าน IP เว้น `APP_ORIGIN` ว่างได้; เมื่อใช้โดเมน HTTPS ให้ตั้ง URL จริงตามตัวอย่างในไฟล์
+
+### Build เองจากซอร์ส
+
+สำหรับผู้ที่ต้องการ clone มาปรับแต่งเอง ให้เปิดและแก้ `KHANWAI_IMAGE=khanwai:local` ใน `.env` ครั้งเดียว:
+
+```sh
+test -e .env || cp .env.example .env
+# เปิดและแก้เป็น KHANWAI_IMAGE=khanwai:local ใน .env
+docker build -t khanwai:local .
+docker compose up -d --wait
+```
 
 เปิด `http://localhost:4173` สมัครบัญชีเอง ไม่มีบัญชี/รหัสผ่านตั้งต้น แอพหนึ่ง service เสิร์ฟเว็บและ API พร้อม SQLite ใน process เดียว รัน non-root, root filesystem read-only และเขียนเฉพาะ data volume `/data` Healthcheck `/healthz` อ่านสถานะฐานข้อมูลที่เปิดตอนเริ่มแอพ
 
@@ -16,13 +31,16 @@ docker compose up -d --wait
 
 ## แจก image
 
-ยังไม่มี registry ที่เผยแพร่จริง ผู้สร้างส่ง image กับ compose.yaml ได้:
+ทางหลักคือดึง image ที่เผยแพร่บน **GitHub Container Registry (GHCR)**: `ghcr.io/surakth/khanwai:latest` หรือระบุรุ่น `ghcr.io/surakth/khanwai:0.11.0` (multi-arch `linux/amd64` และ `linux/arm64` build อัตโนมัติผ่าน GitHub Actions เมื่อติด tag `v*`)
+
+สำหรับเครื่องที่ไม่มีอินเทอร์เน็ตหรือย้าย image แบบออฟไลน์ สามารถบันทึกไฟล์ `.tar` ได้:
 
 ```sh
-docker image save -o khanwai-0.11.0.tar khanwai:0.11.0
+docker pull ghcr.io/surakth/khanwai:0.11.0
+docker image save -o khanwai-0.11.0.tar ghcr.io/surakth/khanwai:0.11.0
 ```
 
-ผู้รับใช้ `docker image load -i khanwai-0.11.0.tar` แล้ว `docker compose up -d --wait` ไม่ต้องมี source หรือ Node การย้าย image ไม่ได้ย้าย volume; ใช้ backup/restore เพื่อย้ายข้อมูล ทดสอบ image บน Linux amd64 ยังไม่ยืนยัน ARM64
+ผู้รับใช้ `docker image load -i khanwai-0.11.0.tar` ตั้ง `KHANWAI_IMAGE=ghcr.io/surakth/khanwai:0.11.0` ใน `.env` แล้ว `docker compose up -d --wait` ไม่ต้องมี source หรือ Node การย้าย image ไม่ได้ย้าย volume; ใช้ backup/restore เพื่อย้ายข้อมูล
 
 ## ตั้งค่า
 
@@ -32,7 +50,7 @@ docker image save -o khanwai-0.11.0.tar khanwai:0.11.0
 | --- | --- | --- |
 | PORT | 4173 | พอร์ต host |
 | BIND_ADDRESS | 127.0.0.1 | interface host |
-| KHANWAI_IMAGE | khanwai:0.11.0 | image/tag |
+| KHANWAI_IMAGE | ghcr.io/surakth/khanwai:latest | image/tag (เปิดตั้งใน `.env` เพื่อตรึงรุ่น เช่น `ghcr.io/surakth/khanwai:0.11.0` หรือใช้ `khanwai:local` เมื่อ build เอง) |
 | DATA_DIR | /data | โฟลเดอร์ฐานข้อมูลใน volume ใช้เปลี่ยนหลัง restore |
 | ALLOW_REGISTRATION | true | ตั้ง false หลังสมัครบัญชีที่ต้องการแล้ว |
 | APP_ORIGIN | ว่าง | URL เว็บภายนอก เช่น https://books.example.com สำหรับ origin check |
@@ -81,11 +99,29 @@ docker compose exec app node src/cli.mjs reset-password reader@example.com
 
 ## อัปเกรดและย้อนกลับ
 
-สำหรับรุ่น **0.11.0** สำรองข้อมูลก่อน ตั้ง `KHANWAI_IMAGE=khanwai:0.11.0` ใน `.env` เดิม แล้ว build และเปิด Compose ด้วยคำสั่งด้านบน รุ่นนี้ใช้ฐาน SQLite v3 และ volume เดิม หลังอัปเดตให้เปิดเว็บใหม่เพื่อรับไฟล์ PWA รุ่นล่าสุด
+สำหรับรุ่น **0.11.0** รุ่นนี้ใช้ฐาน SQLite v3 และ volume เดิม หลังอัปเดตให้เปิดเว็บใหม่เพื่อรับไฟล์ PWA รุ่นล่าสุด
 
-หลังดึงซอร์สแล้ว ให้ build image ด้วย tag ที่ตรงกับ `KHANWAI_IMAGE` ใน `.env` หรือค่าเริ่มต้นใน [compose.yaml](../compose.yaml) จากนั้นรัน `docker compose up -d` และตรวจว่าเปิดชั้นกับรูปปกได้ตามเดิม
+### แบบสำเร็จรูป (GHCR)
 
-สำรอง -> build/load image tag ใหม่ -> ตั้ง KHANWAI_IMAGE -> `docker compose up -d --wait` -> ตรวจ login/ชั้น/รูป เก็บ image เก่าไว้จนตรวจเสร็จ ถ้า schema ใหม่กว่า image เก่า แอพจะปฏิเสธการเปิด ต้องใช้ backup ที่เข้ากันกับ image เก่าลงโฟลเดอร์ใหม่ก่อนย้อนกลับ
+สำรองข้อมูลก่อน แล้วดึง image ล่าสุดและเปิดใหม่:
+
+```sh
+docker compose pull
+docker compose up -d --wait
+```
+
+หากต้องการตรึงรุ่นหรือย้อนกลับไปรุ่นก่อนหน้า ให้เปิดตั้ง `KHANWAI_IMAGE=ghcr.io/surakth/khanwai:0.11.0` (หรือรุ่นที่ต้องการ) ใน `.env` แล้วรัน `docker compose up -d --wait`
+
+### แบบ Build เองจากซอร์ส
+
+สำรองข้อมูล → `git pull` → build ด้วย tag เดิมที่ตั้งไว้ใน `.env` (`KHANWAI_IMAGE=khanwai:local`):
+
+```sh
+docker build -t khanwai:local .
+docker compose up -d --wait
+```
+
+เก็บ image เก่าไว้จนตรวจ login/ชั้น/รูปเสร็จ ถ้า schema ของฐานข้อมูลใหม่กว่า image เก่า แอพจะปฏิเสธการเปิด ต้องกู้ backup ที่เข้ากันกับ image เก่าลงโฟลเดอร์ใหม่ก่อนย้อนกลับ
 
 การลบบัญชีลบข้อมูลและรูปของบัญชีนั้นในระบบปัจจุบัน ไม่ลบ backup ที่ผู้ดูแลคัดลอกไว้ ต้องจัดการ retention ของ backup แยกกัน
 

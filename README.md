@@ -49,15 +49,42 @@
 
 ## เริ่มใช้ด้วย Docker
 
-รุ่น **0.11.0** ปรับหน้าชั้น เมนู รายละเอียดหนังสือ และฟอร์มให้ใช้หน้าตาชุดเดียวกัน ใช้ Docker และ Docker Compose เพื่อรันแอพและเก็บข้อมูลใน volume เดียว คำสั่งนี้ build จากซอร์สด้วย tag เริ่มต้นของ Compose
+รุ่น **0.11.0** ปรับหน้าชั้น เมนู รายละเอียดหนังสือ และฟอร์มให้ใช้หน้าตาชุดเดียวกัน ใช้ Docker และ Docker Compose เพื่อรันแอพและเก็บข้อมูลใน volume เดียว รองรับทั้ง `linux/amd64` และ `linux/arm64`
+
+### แบบสำเร็จรูป (แนะนำ — ไม่ต้อง clone)
+
+ดาวน์โหลดเฉพาะ `compose.yaml` กับ `.env.example` แล้วเปิดใช้งานได้เลย ค่าเริ่มต้นดึง `ghcr.io/surakth/khanwai:latest`
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/SurakTH/khanwai/main/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/SurakTH/khanwai/main/.env.example -o .env
+docker compose up -d --wait
+```
+
+เวลาอัปเกรดรุ่นใหม่ ให้ [สำรองข้อมูลก่อน](docs/deployment.md#สำรองข้อมูล) แล้วรัน:
+
+```sh
+docker compose pull
+docker compose up -d --wait
+```
+
+หากต้องการตรึงรุ่นหรือย้อนกลับ ให้เปิดบรรทัด `KHANWAI_IMAGE=ghcr.io/surakth/khanwai:0.11.0` ใน `.env`
+
+<details>
+<summary>แบบ Clone มาปรับแต่งและ build เองจากซอร์ส</summary>
 
 ```sh
 git clone https://github.com/SurakTH/khanwai.git
 cd khanwai
 test -e .env || cp .env.example .env
-docker build -t khanwai:0.11.0 .
-docker compose up -d
+# ตั้ง KHANWAI_IMAGE=khanwai:local ใน .env ครั้งเดียว
+docker build -t khanwai:local .
+docker compose up -d --wait
 ```
+
+เมื่อแก้โค้ดหรือดึงรุ่นใหม่ ให้สำรองข้อมูลแล้วรัน `docker build -t khanwai:local . && docker compose up -d --wait` ซ้ำได้โดยไม่ต้องแก้ `.env` อีก
+
+</details>
 
 เปิด **http://localhost:4173** แล้วสมัครบัญชีของตัวเอง บัญชีใหม่เริ่มด้วยชั้นว่าง ไม่มีรหัสผ่านตั้งต้น โหลดข้อมูลตัวอย่างมาลองจากหน้าตั้งค่าได้
 
@@ -65,7 +92,7 @@ docker compose up -d
 - ใช้โดเมน HTTPS หรือ reverse proxy: ตั้ง `APP_ORIGIN` เป็น URL ของแอพ และ `COOKIE_SECURE=true` ตาม [คู่มือเซิร์ฟเวอร์](docs/deployment.md)
 - ใช้ HTTPS สำหรับติดตั้ง PWA จากมือถือหรือเครื่องอื่น ส่วน `.env` จริงเก็บเฉพาะเครื่องของตัวเอง
 
-ตอนนี้ต้อง build image จาก source เอง ยังไม่ได้เผยแพร่ image บน registry ใช้ reverse proxy ที่มีอยู่ได้ Compose ไม่เพิ่ม proxy หรือบริการอื่นให้เอง
+ใช้ reverse proxy ที่มีอยู่ได้ Compose ไม่เพิ่ม proxy หรือบริการอื่นให้เอง
 
 ### ข้อมูลอยู่ไหน
 
@@ -104,11 +131,12 @@ docker compose down
 
 ## สำหรับผู้พัฒนา
 
-Vanilla HTML/CSS/JavaScript + Node.js **24.22.2** + SQLite ไม่มี frontend build step สำหรับเริ่มแอพ อ่าน [AGENTS.md](AGENTS.md) ก่อนแก้ไข
+Vanilla HTML/CSS/JavaScript + Node.js **24.22.2** + SQLite ไม่มี frontend build step สำหรับเริ่มแอพ อ่าน [AGENTS.md](AGENTS.md) และ [แนวทางการพัฒนาและปล่อยรุ่น](docs/development/workflow.md) ก่อนแก้ไข
 
 ```sh
 npm ci
 npm run dev
+npm run check:release
 npm test
 npx playwright install chromium
 npm run test:e2e
@@ -129,5 +157,12 @@ node tests/docker-smoke.mjs
 Docker smoke ใช้ scratch Compose project/volume ของตัวเองที่พอร์ต 4197 และลบเฉพาะข้อมูลทดสอบเมื่อเสร็จ
 
 </details>
+
+## สัญญาอนุญาต
+
+โค้ดของโปรเจกต์เผยแพร่ภายใต้ [MIT License](LICENSE) โดยใช้ไฟล์จากบุคคลที่สามที่รวมอยู่ใน repository ดังนี้:
+
+- ฟอนต์ **Noto Sans Thai** ภายใต้ SIL Open Font License 1.1 ([public/fonts/OFL.txt](public/fonts/OFL.txt))
+- ตัวอ่านบาร์โค้ด **@zxing/library** ภายใต้ Apache License 2.0 ([public/vendor/ZXING-LICENSE.txt](public/vendor/ZXING-LICENSE.txt))
 
 [กลับไปสารบัญเอกสาร](docs/README.md)

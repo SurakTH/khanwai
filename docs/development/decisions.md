@@ -339,3 +339,14 @@ Refactor ตัวเตรียมรูปเดิมให้ใช้ร�
 ## 0.11.0 — ปรับหน้าตาแอพ
 
 ใช้สี ไอคอน และรูปแบบปุ่มชุดเดียวกันบนหน้าชั้น เช็กก่อนซื้อ ถาดรอตรวจ ตั้งค่า และหน้ารายละเอียด ใช้ SQLite v3 กับ volume เดิม และเปลี่ยนชื่อ cache ของ PWA เป็น shell-v37 เพื่อให้รับไฟล์หน้าตาใหม่ตามรอบอัปเดตเดิม ภาพ README ทั้งห้าภาพสร้างจากบัญชีสมมติ ขั้นตอนอัปเกรดใช้ [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/up/) ตาม [คู่มือเซิร์ฟเวอร์](../deployment.md)
+
+## สัญญาอนุญาต มาตรฐานการพัฒนา และ GHCR (20 ธันวาคม 2026)
+
+สถานะ: เลือกแล้ว (ผู้ใช้ยืนยันครบทุกข้อ)
+
+- **License:** ใช้ MIT License (`Copyright (c) 2026 SurakTH`) และคง `"private": true` ใน `package.json` เพื่อกันการเผยแพร่ขึ้น npm โดยไม่ตั้งใจ ให้เครดิต Noto Sans Thai (`OFL-1.1`) และ `@zxing/library` (`Apache-2.0`) ใน README
+- **Tag & Release:** เริ่มติด annotated tag `v0.11.0` หลังเพิ่ม `LICENSE`, คู่มือพัฒนา และ CI (ไม่ติด tag ย้อนหลังรุ่นเก่า) พร้อมสร้าง GitHub Release ภาษาไทย
+- **คู่มือพัฒนา:** เพิ่ม `docs/development/workflow.md` สำหรับใช้งานเองร่วมกับ AI ผู้ช่วย ใช้แนวทาง branch แบบยืดหยุ่นและ Conventional Commits แบบง่าย ใช้ `docs/development/history/releases.md` เป็นประวัติรุ่นหลักเพียงที่เดียว
+- **ตัวช่วยอัตโนมัติ:** เพิ่ม `scripts/check-release.mjs` (`npm run check:release`) แบบ zero-dependency และ GitHub Actions CI (`.github/workflows/ci.yml`) บน Node `24.22.2`
+- **การเผยแพร่ Docker Image:** เพิ่ม `.github/workflows/release-image.yml` publish multi-arch (`linux/amd64`, `linux/arm64`) ขึ้น `ghcr.io/surakth/khanwai` อัตโนมัติเมื่อ push tag `v*` และปรับ `compose.yaml` ให้ชี้ `ghcr.io/surakth/khanwai:latest` เป็นค่าเริ่มต้น พร้อมคอมเมนต์ `KHANWAI_IMAGE` ใน `.env.example` เพื่อรองรับทั้งคนใช้สำเร็จรูปและคน clone มา build เอง (`khanwai:local`)
+

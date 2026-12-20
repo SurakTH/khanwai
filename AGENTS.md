@@ -26,9 +26,12 @@
 
 0.10.3 บรรทัดใต้ปกบนชั้นทั้ง gallery/list แสดง รูปแบบ · หมวดหมู่ · ภาษา ตามคำขอผู้ใช้ ใช้ series.category แทน edition เฉพาะการ์ด ข้อมูลฉบับและรายละเอียดคงเดิม
 
+0.11.0 ปรับหน้าตาทั้งแอพให้ใช้สี ไอคอน และปุ่มชุดเดียวกัน (shell-v37), เพิ่มยอดเล่มตามตัวกรอง และเชื่อมฉบับหนังสือเล่มกับ ebook ด้วย `series.groupId` อ่าน docs/reference/linked-editions.md การรวม/แยกกลุ่มออก UUID ใหม่เพื่อจับ conflict ข้ามเครื่องและยังใช้ SQLite v3 / JSON v2 เดิม
+
 ## ก่อนทำงาน
 
 - เริ่มจาก `docs/architecture.md` และ `docs/reference/README.md` สำหรับระบบปัจจุบัน ใช้ `docs/deployment.md` สำหรับงานเซิร์ฟเวอร์ และ `docs/development/` สำหรับแผน การตัดสินใจ และประวัติ เมื่อโครงสร้างเปลี่ยนให้อัปเดตเอกสารอ้างอิงส่วนที่เกี่ยวข้อง
+- อ่าน [docs/development/workflow.md](docs/development/workflow.md) สำหรับแนวทาง Git (Conventional Commits), เช็กลิสต์ปล่อยรุ่น, การติด tag/GHCR และเกณฑ์การทดสอบตามประเภทงาน
 - อ่าน `README.md`, `docs/development/history/product-brief.md`, `docs/development/roadmap.md` และ `docs/development/decisions.md` ก่อนเริ่มพัฒนา อ่านเอกสารเฉพาะส่วนเพิ่มเติมตามงาน
 - แยกข้อกำหนดที่ผู้ใช้ยืนยันออกจากข้อเสนอ อย่าอ้างว่าการตัดสินใจที่ยังเปิดอยู่ได้รับอนุมัติแล้ว
 - ทำงานต่อจากไฟล์และสถานะจริง ไม่เริ่มใหม่จากบทสนทนาอย่างเดียว
@@ -59,4 +62,5 @@
 - ตรวจเอกสารทางการล่าสุดของเทคโนโลยีที่เลือก และบันทึกการตัดสินใจลง `docs/development/decisions.md`
 - อัปเดตแผนเมื่อขอบเขตเปลี่ยน ระบุสิ่งที่เสร็จจริงพร้อมหลักฐานตรวจรับใน `docs/development/roadmap.md`
 - ทดสอบพฤติกรรมสำคัญตาม acceptance criteria โดยเฉพาะสิทธิ์บัญชี การซิงก์ การเพิ่มซ้ำ และการกู้ข้อมูล
+- ทำตาม [docs/development/workflow.md](docs/development/workflow.md) ใช้ Conventional Commits แบบง่าย, รัน `npm run check:release` ก่อน commit/ออกรุ่น และติด annotated tag `vX.Y.Z` เมื่อปล่อยรุ่นใหม่เพื่อให้ GitHub Actions publish image ขึ้น GHCR
 - ไม่เพิ่มการแชร์ชั้นเป็นสาธารณะ การเผยแพร่ขึ้น production หรือบริการที่มีค่าใช้จ่ายโดยถือว่าเป็นส่วนหนึ่งของการวางแผนโดยอัตโนมัติ ให้ยึดคำสั่งผู้ใช้ในงานนั้น

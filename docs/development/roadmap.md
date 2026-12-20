@@ -249,3 +249,10 @@ Docker build khanwai:0.10.1 ผ่าน สำรองข้อมูล insta
 ## 0.11.0 — ตรวจรับหน้าตาใหม่
 
 Node/API ผ่าน 67 กรณี Docker ทดสอบการคงข้อมูลใน volume และการสำรองกู้คืนพร้อมรูปผ่าน สร้างภาพ README ทั้งห้าภาพจากบัญชีสมมติบนรุ่นนี้ ชุด Chromium เดสก์ท็อปและมือถือจำลองผ่าน 184 กรณีและข้าม 2 กรณีในรอบเต็ม อีกสองกรณีผ่านเมื่อทดสอบเฉพาะส่วน โดยปรับชุดทดสอบหมวดให้รอสถานะรอซิงก์ก่อนรีโหลด ยังไม่ได้ทดสอบบนโทรศัพท์จริง
+
+## สัญญาอนุญาต คู่มือพัฒนา CI และ GHCR (20 ธันวาคม 2026)
+
+เพิ่มไฟล์ `LICENSE` (MIT, `Copyright (c) 2026 SurakTH`), ระบุ `"license": "MIT"` ใน `package.json` และให้เครดิตไฟล์บุคคลที่สามใน `README.md` เพิ่ม `docs/development/workflow.md`, เติมสรุปรุ่น `0.11.0` ใน `AGENTS.md` กับ `docs/development/history/releases.md`, เพิ่มสคริปต์ `scripts/check-release.mjs` (`npm run check:release`), ปรับ `tests/docker-smoke.mjs` ให้อ่านเลขเวอร์ชันจาก `package.json` และเพิ่ม GitHub Actions workflows (`.github/workflows/ci.yml` บน Node `24.22.2` และ `.github/workflows/release-image.yml` สำหรับ publish multi-arch `linux/amd64,linux/arm64` ขึ้น `ghcr.io/surakth/khanwai`) ปรับ `compose.yaml`, `.env.example`, `README.md` และ `docs/deployment.md` ให้รองรับทั้งแบบสำเร็จรูปจาก GHCR และแบบ build เองจากซอร์ส
+
+หลักฐานตรวจรับในเครื่อง: `npm run check:release` ผ่านครบ 23 ข้อ (รวมลิงก์เอกสารภายใน 187 จุดจาก 31 ไฟล์), `npm test` ผ่าน 67 กรณี (fail 0), `node --check tests/docker-smoke.mjs` และ `docker compose config --quiet` ผ่าน ไม่ได้แก้ไขโค้ด runtime ของแอพหรือ schema ฐานข้อมูล
+
